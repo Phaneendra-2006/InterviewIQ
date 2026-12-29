@@ -1,0 +1,11 @@
+PASS registration, login and anonymous rejection
+PASS saved-field coverage
+PASS PDF validation, extraction, correction and isolation
+PASS follow-up content, ownership and disabled video access
+PASS retrieval, ownership, scoring, abstention, locking and rating
+GET home 40 requests / 5 workers, median 105.8 ms, p95 2745.3 ms
+PASS deletion and JWT revocation
+Synthetic topic fixtures: 16/16 exact, micro precision 1.000, recall 1.000
+PASS rubric validation, de-duplication, ownership, retry, preserved prompts and parent deletion
+PASS Role Lab, mobile width, two complete rounds, retry comparison, JSON download and print layout
+PASS live local API, simulated speech and camera, 2 automatic prompts + 2 adaptive probes, transcript, review, scoring, mobile width, camera denial and cleanup

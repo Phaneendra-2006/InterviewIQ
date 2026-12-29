@@ -1,0 +1,614 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "OpenAPI definition", "version": "v0" },
+  "servers": [
+    { "url": "http://127.0.0.1:18082", "description": "Generated server url" }
+  ],
+  "paths": {
+    "/api/sessions/{id}/{index}": {
+      "put": {
+        "tags": ["api"],
+        "operationId": "save",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Answer" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/rating": {
+      "put": {
+        "tags": ["api"],
+        "operationId": "rate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "helpful",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "boolean" }
+          }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/resume": {
+      "get": {
+        "tags": ["api"],
+        "operationId": "get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Resume" } }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["api"],
+        "operationId": "edit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Fields" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Resume" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["api"],
+        "operationId": "upload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Resume" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["api"],
+        "operationId": "remove",
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/sessions": {
+      "post": {
+        "tags": ["api"],
+        "operationId": "start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Setup" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/{index}/follow-up": {
+      "post": {
+        "tags": ["conversation"],
+        "operationId": "follow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Answer" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Probe" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/retry": {
+      "post": {
+        "tags": ["role-lab"],
+        "operationId": "retry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/finish": {
+      "post": {
+        "tags": ["api"],
+        "operationId": "finish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/role-fit": {
+      "post": {
+        "tags": ["role-lab"],
+        "operationId": "fit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Brief" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Fit" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/register": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Token" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "logout",
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": ["auth-controller"],
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Login" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Token" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/drills": {
+      "post": {
+        "tags": ["role-lab"],
+        "operationId": "start_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Drill" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/avatar": {
+      "get": {
+        "tags": ["conversation"],
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": { "type": "object", "additionalProperties": {} }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["conversation"],
+        "operationId": "connect",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/VideoAccess" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}": {
+      "get": {
+        "tags": ["api"],
+        "operationId": "getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Session" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["api"],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/home": {
+      "get": {
+        "tags": ["api"],
+        "operationId": "home",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/Home" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Answer": {
+        "type": "object",
+        "properties": {
+          "answer": { "type": "string", "maxLength": 2500, "minLength": 0 }
+        },
+        "required": ["answer"]
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "prompt": { "$ref": "#/components/schemas/Prompt" },
+          "answer": { "type": "string" },
+          "review": { "$ref": "#/components/schemas/Review" }
+        }
+      },
+      "Prompt": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "category": { "type": "string" },
+          "difficulty": { "type": "string" },
+          "skill": { "type": "string" },
+          "concepts": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "technical": { "type": "integer", "format": "int32" },
+          "communication": { "type": "integer", "format": "int32" },
+          "relevance": { "type": "integer", "format": "int32" },
+          "clarity": { "type": "integer", "format": "int32" },
+          "explanation": { "type": "string" },
+          "strength": { "type": "string" },
+          "weakness": { "type": "string" },
+          "missing": { "type": "string" },
+          "improved": { "type": "string" },
+          "next": { "type": "string" },
+          "quote": { "type": "string" }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "role": { "type": "string" },
+          "mode": { "type": "string" },
+          "created": { "type": "string", "format": "date-time" },
+          "finished": { "type": "string", "format": "date-time" },
+          "score": { "type": "integer", "format": "int32" },
+          "previousId": { "type": "string", "format": "uuid" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Item" }
+          }
+        }
+      },
+      "Fields": {
+        "type": "object",
+        "properties": {
+          "skills": { "type": "string", "maxLength": 2000, "minLength": 0 },
+          "education": { "type": "string", "maxLength": 2000, "minLength": 0 },
+          "projects": { "type": "string", "maxLength": 2000, "minLength": 0 },
+          "experience": { "type": "string", "maxLength": 2000, "minLength": 0 },
+          "certifications": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "certifications",
+          "education",
+          "experience",
+          "projects",
+          "skills"
+        ]
+      },
+      "Resume": {
+        "type": "object",
+        "properties": {
+          "source": { "type": "string" },
+          "fields": { "$ref": "#/components/schemas/Fields" }
+        }
+      },
+      "Setup": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "maxLength": 90, "minLength": 0 },
+          "level": {
+            "type": "string",
+            "pattern": "Student|Junior|Mid-level|Senior"
+          },
+          "category": {
+            "type": "string",
+            "pattern": "Technical|Behavioral|HR|Mixed"
+          },
+          "difficulty": { "type": "string", "pattern": "Easy|Medium|Hard" },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 6,
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          },
+          "resume": { "type": "boolean" },
+          "ai": { "type": "boolean" }
+        },
+        "required": ["category", "description", "difficulty", "level", "role"]
+      },
+      "Probe": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      },
+      "Brief": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "maxLength": 90, "minLength": 0 },
+          "description": { "type": "string", "maxLength": 3000, "minLength": 0 }
+        },
+        "required": ["description", "role"]
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "topic": { "type": "string" },
+          "matchedTerm": { "type": "string" },
+          "covered": { "type": "boolean" },
+          "example": { "type": "string" },
+          "guidance": { "type": "string" }
+        }
+      },
+      "Fit": {
+        "type": "object",
+        "properties": {
+          "resume": { "type": "boolean" },
+          "findings": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Finding" }
+          }
+        }
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 250,
+            "minLength": 0
+          },
+          "password": { "type": "string", "maxLength": 72, "minLength": 0 },
+          "name": { "type": "string", "maxLength": 50, "minLength": 0 }
+        },
+        "required": ["email", "password"]
+      },
+      "Token": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      },
+      "Drill": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "maxLength": 90, "minLength": 0 },
+          "topics": {
+            "type": "array",
+            "items": { "type": "string", "maxLength": 60, "minLength": 0 },
+            "maxItems": 6,
+            "minItems": 0
+          },
+          "ai": { "type": "boolean" }
+        },
+        "required": ["role", "topics"]
+      },
+      "JsonNode": {},
+      "VideoAccess": {
+        "type": "object",
+        "properties": {
+          "region": { "type": "string" },
+          "token": { "type": "string" },
+          "ice": { "$ref": "#/components/schemas/JsonNode" }
+        }
+      },
+      "Home": {
+        "type": "object",
+        "properties": {
+          "ai": { "type": "boolean" },
+          "resume": { "type": "boolean" },
+          "sessions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Session" }
+          }
+        }
+      }
+    }
+  }
+}

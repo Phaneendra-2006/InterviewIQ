@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: interviewiq-phaneendra
+    runtime: docker
+    region: oregon
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: interviewiq-db
+          property: host
+      - key: DB_NAME
+        fromDatabase:
+          name: interviewiq-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: interviewiq-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: interviewiq-db
+          property: password
+databases:
+  - name: interviewiq-db
+    region: oregon
+    plan: free
+    databaseName: interviewiq
+    user: interviewiq
+    ipAllowList: []

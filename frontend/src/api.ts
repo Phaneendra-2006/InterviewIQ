@@ -1,0 +1,96 @@
+export type Review = {
+  technical: number | null;
+  communication: number;
+  relevance: number;
+  clarity: number;
+  explanation: string;
+  strength: string;
+  weakness: string;
+  missing: string;
+  improved: string;
+  next: string;
+  quote: string;
+};
+export type Session = {
+  previousId?: string | null;
+  id: string;
+  role: string;
+  created: string;
+  finished: string | null;
+  mode: string;
+  score: number | null;
+  items: {
+    prompt: {
+      skill: string;
+      question: string;
+      category: string;
+      difficulty: string;
+    };
+    answer: string;
+    review: Review | null;
+  }[];
+};
+export type Home = { resume: boolean; ai: boolean; sessions: Session[] };
+export type Resume = { source: string; fields: Record<string, string> };
+export function api<T = void>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+  progress?: (n: number) => void,
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const req = new XMLHttpRequest();
+    req.open(method, "/api/" + path);
+    req.timeout = 60000;
+    if (sessionStorage.token)
+      req.setRequestHeader("Authorization", "Bearer " + sessionStorage.token);
+    if (progress)
+      req.upload.onprogress = (e) => {
+        if (e.lengthComputable)
+          progress(Math.round((e.loaded / e.total) * 100));
+      };
+    req.onload = () => {
+      if (req.status === 401 && sessionStorage.token) {
+        sessionStorage.clear();
+        location.assign("/login");
+        return;
+      }
+      let value;
+      try {
+        value = JSON.parse(req.responseText);
+      } catch {}
+      if (req.status >= 400)
+        reject(
+          new Error(value?.message || "Check your details and try again."),
+        );
+      else resolve(value);
+    };
+    req.onerror = req.ontimeout = () =>
+      reject(
+        new Error(
+          "Connection interrupted. Check your history before retrying.",
+        ),
+      );
+    if (body instanceof FormData) req.send(body);
+    else {
+      req.setRequestHeader("Content-Type", "application/json");
+      req.send(JSON.stringify(body));
+    }
+  });
+}
+export const average = (a: (number | null)[]) => {
+  let v = a.filter((x): x is number => x != null);
+  return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : null;
+};
+export const dims = [
+  "technical",
+  "communication",
+  "relevance",
+  "clarity",
+] as const;
+export const label = (key: string) => key[0].toUpperCase() + key.slice(1);
+export function metrics(s: Session) {
+  return Object.fromEntries(
+    dims.map((k) => [k, average(s.items.map((i) => i.review?.[k] ?? null))]),
+  );
+}

@@ -1,0 +1,1 @@
+Windows local verification used JDK 25.0.1 targeting release 17, Maven 3.9.16, PostgreSQL 17, Node 22.18.0, npm 10.9.3, Python 3.14.4 and Edge. Docker CLI 29.1.3 and Compose v2.40.3 were present but the Linux engine was unavailable.

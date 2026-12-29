@@ -1,0 +1,48 @@
+name: interviewiq
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: interviewiq
+      POSTGRES_DB: interviewiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run the setup script first}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewiq -d interviewiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build: backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/interviewiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      AVATAR_REGION: ${AVATAR_REGION:-}
+      AVATAR_KEY: ${AVATAR_KEY:-}
+      AVATAR_ACCOUNT_ID: ${AVATAR_ACCOUNT_ID:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_URL: ${AI_URL:-https://api.openai.com/v1/chat/completions}
+    mem_limit: 1g
+  web:
+    build: frontend
+    depends_on:
+      - api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8090}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+volumes:
+  data:
+

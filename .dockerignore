@@ -1,0 +1,14 @@
+*
+!backend/
+!backend/pom.xml
+!backend/src/**
+!frontend/
+!frontend/*.json
+!frontend/*.js
+!frontend/*.cjs
+!frontend/index.html
+!frontend/public/**
+!frontend/src/**
+**/.env*
+**/target
+**/node_modules
