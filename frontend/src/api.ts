@@ -41,7 +41,7 @@ export function api<T = void>(
   return new Promise((resolve, reject) => {
     const req = new XMLHttpRequest();
     req.open(method, "/api/" + path);
-    req.timeout = 60000;
+    req.timeout = 120000;
     if (sessionStorage.token)
       req.setRequestHeader("Authorization", "Bearer " + sessionStorage.token);
     if (progress)
@@ -58,7 +58,16 @@ export function api<T = void>(
       let value;
       try {
         value = JSON.parse(req.responseText);
-      } catch {}
+      } catch {
+        if (req.responseText.trim()) {
+          reject(new Error("InterviewIQ could not reach the API. Wait a minute and try again."));
+          return;
+        }
+      }
+      if (req.status >= 500 || req.status === 405) {
+        reject(new Error("The interview service is unavailable. Please retry in a minute."));
+        return;
+      }
       if (req.status >= 400)
         reject(
           new Error(value?.message || "Check your details and try again."),
@@ -94,3 +103,4 @@ export function metrics(s: Session) {
     dims.map((k) => [k, average(s.items.map((i) => i.review?.[k] ?? null))]),
   );
 }
+

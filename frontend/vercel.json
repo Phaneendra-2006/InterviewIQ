@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://interviewiq-phaneendra.onrender.com/api/:path*" },
+    { "source": "/actuator/health", "destination": "https://interviewiq-phaneendra.onrender.com/actuator/health" },
+    { "source": "/:page(login|register|demo|dashboard|resume|lab|setup|written|topics|analytics|history)", "destination": "/index.html" },
+    { "source": "/session/:id", "destination": "/index.html" }
+  ]
+}
