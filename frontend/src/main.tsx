@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import "./style.css";
-import { api, average, dims, label, metrics, Home, Session } from "./api";
+import { connectGuest, closeGuest, api, average, dims, label, metrics, Home, Session } from "./api";
 import { Profile, Setup, Studio } from "./practice";
 
 export function Logo() {
@@ -197,26 +197,26 @@ function Auth({ page }: { page: string }) {
             className="card stack"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (demo) {
+                if (!sessionStorage.demo) {
+                  sessionStorage.removeItem("token");
+                  sessionStorage.displayName = "Guest";
+                  sessionStorage.demo = "connecting";
+                }
+                nav("/setup");
+                return;
+              }
               set(true);
               err("");
               try {
-                const data = demo
-                  ? {
-                      name: "Guest",
-                      email: crypto.randomUUID() + "@demo.invalid",
-                      password: "a1" + crypto.randomUUID(),
-                    }
-                  : Object.fromEntries(new FormData(e.currentTarget));
+                const data = Object.fromEntries(new FormData(e.currentTarget));
                 const result = await api<{ token: string; name: string }>(
-                  signup || demo ? "register" : "login",
-                  "POST",
-                  data,
+                  signup ? "register" : "login", "POST", data,
                 );
-                sessionStorage.removeItem("demo");
+                closeGuest();
                 sessionStorage.token = result.token;
                 sessionStorage.displayName = result.name;
-                if (demo) sessionStorage.demo = "yes";
-                nav(demo ? "/setup" : "/dashboard");
+                nav("/dashboard");
               } catch (e: any) {
                 err(e.message);
               } finally {
@@ -238,7 +238,7 @@ function Auth({ page }: { page: string }) {
                 <Link className="btn white" to="/session/quick?written"><FileText /> Try written demo</Link>
                 <details>
                   <summary>Full guest workspace</summary>
-                  <p>Choose a role and explore more questions. The server may take a minute to start. Use fictional details. Guest data stays in the database until deleted and you cannot sign back in.</p>
+                  <p>Choose a role while the server connects. Use fictional details. Guest data stays in the database until deleted and you cannot sign back in.</p>
                   <button disabled={busy}>{busy ? "Opening workspace..." : "Open guest workspace"}</button>
                 </details>
               </>
@@ -548,7 +548,13 @@ function Dashboard({
 function Shell() {
   const nav = useNavigate(),
     path = useLocation().pathname;
-  const [home, set] = useState<Home>(),
+  const [connecting, setConnecting] = useState(sessionStorage.demo === "connecting");
+  const [attempt, retry] = useState(0);
+  const [home, set] = useState<Home | undefined>(() =>
+    connecting || (sessionStorage.demo && ["/setup", "/written"].includes(path))
+      ? { resume: false, ai: false, sessions: [] }
+      : undefined,
+  ),
     [error, err] = useState("");
   const refresh = () => {
     err("");
@@ -556,7 +562,21 @@ function Shell() {
       .then(set)
       .catch((e) => err(e.message));
   };
-  useEffect(refresh, [path]);
+  useEffect(() => {
+    if (!connecting) return;
+    let active = true;
+    err("");
+    connectGuest()
+      .then(() => { if (active) setConnecting(false); })
+      .catch((e) => { if (active) err(e.message); });
+    return () => { active = false; };
+  }, [connecting, attempt]);
+  const initialLoad = React.useRef(!connecting);
+  useEffect(() => {
+    if (connecting) return;
+    if (initialLoad.current || !["/setup", "/written"].includes(path)) refresh();
+    initialLoad.current = false;
+  }, [path, connecting]);
   const [dark, theme] = useState(localStorage.theme === "dark");
   useEffect(() => {
     localStorage.theme = dark ? "dark" : "light";
@@ -616,8 +636,9 @@ function Shell() {
             className="link"
             onClick={async () => {
               try {
-                await api("logout", "POST");
+                if (sessionStorage.token) await api("logout", "POST");
               } finally {
+                closeGuest();
                 sessionStorage.clear();
                 nav("/");
               }
@@ -639,7 +660,13 @@ function Shell() {
         </div>
         <main className="stack">
           <ErrorLine error={error} />
-          {home ? (
+          {connecting && (
+            <div role="status" className="row">
+              {error ? <button onClick={() => retry(attempt + 1)}>Reconnect</button> :
+                <small>Connecting to the server. You can set up your interview now.</small>}
+            </div>
+          )}
+          {connecting && ["/topics", "/resume", "/lab"].includes(path) ? null : home ? (
             <Routes>
               <Route path="/lab" element={<Lab home={home} />} />
               <Route path="/resume" element={<Profile refresh={refresh} />} />
@@ -674,7 +701,7 @@ function App() {
     <Landing />
   ) : ["/register", "/login", "/demo"].includes(path) ? (
     <Auth key={path} page={path.slice(1)} />
-  ) : sessionStorage.token ? (
+  ) : sessionStorage.token || sessionStorage.demo === "connecting" ? (
     <Shell />
   ) : (
     <Navigate to="/login" />

@@ -32,6 +32,32 @@ export type Session = {
 };
 export type Home = { resume: boolean; ai: boolean; sessions: Session[] };
 export type Resume = { source: string; fields: Record<string, string> };
+let registration: Promise<void> | undefined;
+
+export function connectGuest() {
+  if (sessionStorage.demo !== "connecting") return Promise.resolve();
+  if (registration) return registration;
+  const attempt = api<{ token: string }>("register", "POST", {
+    name: "Guest",
+    email: crypto.randomUUID() + "@demo.invalid",
+    password: "a1" + crypto.randomUUID(),
+  }).then(({ token }) => {
+    if (registration !== attempt || sessionStorage.demo !== "connecting")
+      throw new Error("Guest session closed.");
+    sessionStorage.token = token;
+    sessionStorage.demo = "yes";
+  }).finally(() => {
+    if (registration === attempt) registration = undefined;
+  });
+  registration = attempt;
+  return attempt;
+}
+
+export function closeGuest() {
+  registration = undefined;
+  sessionStorage.removeItem("demo");
+}
+
 export function api<T = void>(
   path: string,
   method = "GET",
@@ -40,6 +66,10 @@ export function api<T = void>(
 ): Promise<T> {
   if (path === "sessions/quick" || path.startsWith("sessions/quick/")) {
     return import("./quick").then(({ quickRound }) => quickRound(path, method, body) as T);
+  }
+  if (sessionStorage.demo === "connecting" && !["register", "login"].includes(path)) {
+    if (!registration) return Promise.reject(new Error("Reconnect to start your interview."));
+    return registration.then(() => api<T>(path, method, body, progress));
   }
   return new Promise((resolve, reject) => {
     const req = new XMLHttpRequest();
