@@ -290,10 +290,11 @@ function Timer({ start }: { start: string }) {
     </span>
   );
 }
-export function Studio() {
+export function Studio({ quick = false }: { quick?: boolean }) {
   const [written, mode] = useState(location.search.includes("written"));
   const [recording, setRecording] = useState(false);
-  const { id } = useParams(),
+  const { id: sessionId } = useParams();
+  const id = quick ? "quick" : sessionId,
     path = "sessions/" + id;
   const [s, set] = useState<Session>(),
     [index, go] = useState(0),
@@ -351,7 +352,7 @@ export function Studio() {
       <ErrorLine error={error} />
       {s.finished ? (
         <>
-          <Comparison s={s} />
+          {!quick && <Comparison s={s} />}
           <div className="banner">
             <div>
               <p>Overall score</p>
@@ -414,7 +415,7 @@ export function Studio() {
               )}
             </section>
           ))}
-          <div className="row">
+          {quick ? <Link className="btn" to="/demo">Practice again</Link> : <div className="row">
             {rated ? (
               "Feedback recorded"
             ) : (
@@ -441,7 +442,7 @@ export function Studio() {
             <Link to="/analytics" className="accent">
               View analytics →
             </Link>
-          </div>
+          </div>}
         </>
       ) : (
         <fieldset className="stack" disabled={busy}>

@@ -35,15 +35,6 @@ import {
   BrainCircuit,
   Compass,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { api, average, dims, label, metrics, Home, Session } from "./api";
@@ -241,12 +232,16 @@ function Auth({ page }: { page: string }) {
                   : "Welcome back"}
             </h2>
             {demo ? (
-              <p>
-                Try rule-based coaching without a key. This creates a guest
-                account. Use fictional details only. Sessions stay in the
-                database until deleted and you cannot sign back in as this
-                guest.
-              </p>
+              <>
+                <p>Answer one project question and get instant feedback. This round runs in your tab. Your browser may process speech online.</p>
+                <Link className="btn" to="/session/quick?call"><Mic /> Start voice demo</Link>
+                <Link className="btn white" to="/session/quick?written"><FileText /> Try written demo</Link>
+                <details>
+                  <summary>Full guest workspace</summary>
+                  <p>Choose a role and explore more questions. The server may take a minute to start. Use fictional details. Guest data stays in the database until deleted and you cannot sign back in.</p>
+                  <button disabled={busy}>{busy ? "Opening workspace..." : "Open guest workspace"}</button>
+                </details>
+              </>
             ) : (
               <>
                 {signup && (
@@ -286,16 +281,9 @@ function Auth({ page }: { page: string }) {
               </>
             )}
             <ErrorLine error={error} />
-            <button disabled={busy}>
-              {busy
-                ? "One moment…"
-                : signup
-                  ? "Create account"
-                  : demo
-                    ? "Start demo"
-                    : "Sign in"}{" "}
-              <ArrowRight />
-            </button>
+            {!demo && <button disabled={busy}>
+              {busy ? "One moment..." : signup ? "Create account" : "Sign in"} <ArrowRight />
+            </button>}
             <Link className="accent" to={signup ? "/login" : "/register"}>
               {signup ? "Already registered? Sign in" : "Create a new account"}
             </Link>
@@ -305,44 +293,7 @@ function Auth({ page }: { page: string }) {
     </div>
   );
 }
-function Chart({ data }: { data: Session[] }) {
-  const rows = data
-    .slice()
-    .reverse()
-    .map((s, i) => ({ round: i + 1, score: s.score, ...metrics(s) }));
-  return (
-    <section className="card">
-      <h3>Performance over time</h3>
-      <div className="row legend">
-        <span>● Overall</span>
-        <span>● Communication</span>
-        <span>● Technical</span>
-      </div>
-      {rows.length ? (
-        <ResponsiveContainer width="100%" height={230}>
-          <LineChart data={rows} margin={{ right: 22, top: 12 }}>
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis dataKey="round" />
-            <YAxis width={32} domain={[0, 100]} />
-            <Tooltip contentStyle={{ background: "var(--card)" }} />
-            {["score", "communication", "technical"].map((k, i) => (
-              <Line
-                key={k}
-                dataKey={k}
-                stroke={["#7950ef", "#0cb899", "#fb9753"][i]}
-                strokeWidth={3}
-                type="monotone"
-              />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-      ) : (
-        <p className="empty">Complete an interview to start your chart.</p>
-      )}
-      <small>Scored rounds in chronological order · out of 100</small>
-    </section>
-  );
-}
+const Chart = React.lazy(() => import("./Chart"));
 function HistoryList({
   rows,
   refresh,
@@ -550,7 +501,7 @@ function Dashboard({
         </Link>
       )}
       <div className="charts">
-        <Chart data={scored} />
+        <React.Suspense fallback={<p>Loading chart...</p>}><Chart data={scored} /></React.Suspense>
         <section className="card">
           <h3>Skill breakdown</h3>
           {values.map((v) => (
@@ -713,6 +664,12 @@ function Shell() {
 }
 function App() {
   const path = useLocation().pathname;
+  if (path === "/session/quick") return (
+    <main className="wrap stack" style={{paddingBlock: 24}}>
+      <div className="between"><Logo /><Link to="/demo">Exit demo</Link></div>
+      <Studio quick />
+    </main>
+  );
   return path === "/" ? (
     <Landing />
   ) : ["/register", "/login", "/demo"].includes(path) ? (

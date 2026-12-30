@@ -1,4 +1,3 @@
-import Host3D from "./Host3D";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Phone,
@@ -12,6 +11,8 @@ import { Session, api } from "./api";
 import { listen, speak } from "./voice";
 import { connectAvatar } from "./avatar";
 import "./room.css";
+
+const Host3D = React.lazy(() => import("./Host3D"));
 
 type Props = {
   session: Session;
@@ -99,7 +100,7 @@ export function FaceRoom({
       window.history.replaceState(window.history.state, "", location.pathname);
       void start();
     }
-    api<{ available: boolean }>("avatar")
+    if (session.id !== "quick") api<{ available: boolean }>("avatar")
       .then((r) => {
         if (alive.current) allow(r.available);
       })
@@ -256,7 +257,7 @@ export function FaceRoom({
             (audioOnly ? (
               <div style={{ color: "white" }}>Audio interview · {phase}</div>
             ) : (
-              <Host3D clock={clock} female={female} />
+              <React.Suspense fallback={<span>Joining...</span>}><Host3D clock={clock} female={female} /></React.Suspense>
             ))}
           <video
             ref={remote}

@@ -38,6 +38,9 @@ export function api<T = void>(
   body?: unknown,
   progress?: (n: number) => void,
 ): Promise<T> {
+  if (path === "sessions/quick" || path.startsWith("sessions/quick/")) {
+    return import("./quick").then(({ quickRound }) => quickRound(path, method, body) as T);
+  }
   return new Promise((resolve, reject) => {
     const req = new XMLHttpRequest();
     req.open(method, "/api/" + path);
